@@ -1,0 +1,42 @@
+name: Build Godot Tycoon Game
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Setup Godot
+      uses: firebelley/setup-godot@v2
+      with:
+        godot-version: "4.2.1"   # Cambia a la versión que uses
+        use-dotnet: false
+
+    - name: Export Game (Linux)
+      run: |
+        mkdir -p build/linux
+        godot --headless --export-release "Linux/X11" build/linux/devices_tycoon.x86_64
+
+    - name: Export Game (Windows)
+      run: |
+        mkdir -p build/windows
+        godot --headless --export-release "Windows Desktop" build/windows/devices_tycoon.exe
+
+    - name: Export Game (Android)
+      run: |
+        mkdir -p build/android
+        godot --headless --export-release "Android" build/android/devices_tycoon.apk
+
+    - name: Upload builds
+      uses: actions/upload-artifact@v3
+      with:
+        name: game-builds
+        path: build/
